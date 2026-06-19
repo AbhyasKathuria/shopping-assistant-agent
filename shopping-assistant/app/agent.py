@@ -28,10 +28,14 @@ from google.genai import Client, types
 
 from app.tools import award_loyalty_points, redeem_discount_code
 
-_, project_id = google.auth.default()
+try:
+    _, project_id = google.auth.default()
+except Exception:
+    project_id = "mock-project-id"
+
 os.environ["GOOGLE_CLOUD_PROJECT"] = project_id
 os.environ["GOOGLE_CLOUD_LOCATION"] = "global"
-os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "True"
+os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "False"
 
 
 class CustomGemini(Gemini):
@@ -55,7 +59,7 @@ class CustomGemini(Gemini):
 root_agent = Agent(
     name="root_agent",
     model=CustomGemini(
-        model="gemini-flash-latest",
+        model="gemini-2.5-flash-lite",
         api_key=os.environ.get("GEMINI_API_KEY", "mock-key-value-12345"),
         retry_options=types.HttpRetryOptions(attempts=3),
     ),
